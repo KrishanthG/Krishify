@@ -1,0 +1,16 @@
+# Krishify Backend – Render Deployment Config
+# https://render.com/docs/render-yaml
+
+services:
+  - type: web
+    name: krishify-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+    plan: free
+    rootDir: .
