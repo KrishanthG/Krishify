@@ -1012,34 +1012,37 @@
 
     // Trending
     const trendingEl = document.getElementById('trending-music');
-    trendingEl.innerHTML = buildSkeletons(6);
-
-    const { tracks: trending, isMock: tMock } = await API.getTrending();
-    trendingEl.innerHTML = trending.map((t, i) => buildMusicCard(t, i, trending, 'Trending Music')).join('');
-
-    trendingEl.querySelectorAll('.music-card').forEach((el, i) => {
-      el.addEventListener('click', () => Player.setQueue(trending, i, 'Trending Music'));
-      el.addEventListener('keydown', e => { if (e.key === 'Enter') Player.setQueue(trending, i, 'Trending Music'); });
-    });
-
-    if (tMock && !API.getBaseUrl()) {
-      trendingEl.insertAdjacentHTML('beforebegin', `
-        <div class="api-notice">
-          🔌 Demo mode — Go to <strong>Settings → Backend API URL</strong> to stream real music
-        </div>`);
+    if (trendingEl) {
+      trendingEl.innerHTML = buildSkeletons(6);
+      try {
+        const res = await API.getTrending();
+        const trending = res?.tracks || API.MOCK_TRENDING;
+        trendingEl.innerHTML = trending.map((t, i) => buildMusicCard(t, i, trending, 'Trending Music')).join('');
+        trendingEl.querySelectorAll('.music-card').forEach((el, i) => {
+          el.addEventListener('click', () => Player.setQueue(trending, i, 'Trending Music'));
+          el.addEventListener('keydown', e => { if (e.key === 'Enter') Player.setQueue(trending, i, 'Trending Music'); });
+        });
+      } catch (e) {
+        trendingEl.innerHTML = API.MOCK_TRENDING.map((t, i) => buildMusicCard(t, i, API.MOCK_TRENDING, 'Trending Music')).join('');
+      }
     }
 
     // Podcasts
     const podcastsEl = document.getElementById('top-podcasts');
-    podcastsEl.innerHTML = buildSkeletons(4);
-
-    const { podcasts } = await API.getPodcasts();
-    podcastsEl.innerHTML = podcasts.map((p, i) => buildPodcastCard(p, i)).join('');
-
-    podcastsEl.querySelectorAll('.podcast-card').forEach((el, i) => {
-      el.addEventListener('click', () => Player.setQueue(podcasts, i, 'Top Podcasts'));
-      el.addEventListener('keydown', e => { if (e.key === 'Enter') Player.setQueue(podcasts, i, 'Top Podcasts'); });
-    });
+    if (podcastsEl) {
+      podcastsEl.innerHTML = buildSkeletons(4);
+      try {
+        const res = await API.getPodcasts();
+        const podcasts = res?.podcasts || API.MOCK_PODCASTS;
+        podcastsEl.innerHTML = podcasts.map((p, i) => buildPodcastCard(p, i)).join('');
+        podcastsEl.querySelectorAll('.podcast-card').forEach((el, i) => {
+          el.addEventListener('click', () => Player.setQueue(podcasts, i, 'Top Podcasts'));
+          el.addEventListener('keydown', e => { if (e.key === 'Enter') Player.setQueue(podcasts, i, 'Top Podcasts'); });
+        });
+      } catch (e) {
+        podcastsEl.innerHTML = API.MOCK_PODCASTS.map((p, i) => buildPodcastCard(p, i)).join('');
+      }
+    }
 
     loadRecentlyPlayed();
   }
