@@ -959,6 +959,13 @@ const Player = (() => {
     }
   }
 
+  function clearQueue() {
+    state.queue = state.currentTrack ? [state.currentTrack] : [];
+    state.queueIndex = state.currentTrack ? 0 : -1;
+    renderQueue();
+    showToast(`Queue cleared`);
+  }
+
   async function startRadio(seedTrack) {
     if (!seedTrack) seedTrack = state.currentTrack;
     if (!seedTrack) { showToast('Select a track to start radio'); return; }
@@ -975,7 +982,7 @@ const Player = (() => {
   }
 
   // ──────────────── Public API ────────────────
-  return {
+  const PlayerAPI = {
     init, playTrack, setQueue, addToQueue, removeFromQueue, clearQueue,
     togglePlay, playNext, playPrev, startRadio, setCrossfade, toggleSpatialAudio,
     toggleShuffle, cycleRepeat, toggleLike, likeTrack, getLikedSongs,
@@ -985,4 +992,7 @@ const Player = (() => {
     get isPlaying()    { return state.isPlaying; },
     get currentTrack() { return state.currentTrack; },
   };
+
+  if (typeof window !== 'undefined') window.Player = PlayerAPI;
+  return PlayerAPI;
 })();
