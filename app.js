@@ -2001,9 +2001,9 @@
   async function registerSW() {
     if ('serviceWorker' in navigator) {
       try {
-        const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+        const reg = await navigator.serviceWorker.register('sw.js');
         console.log('[SW] Registered:', reg.scope);
-      } catch (e) { console.warn('[SW] Failed:', e.message); }
+      } catch (e) { console.warn('[SW] Skipped or failed:', e.message); }
     }
   }
 
@@ -2011,12 +2011,16 @@
   function hideSplash() {
     const splash = document.getElementById('splash-screen');
     const app    = document.getElementById('app');
+    if (!splash || splash.style.display === 'none') return;
     splash.classList.add('fade-out');
-    setTimeout(() => { splash.style.display = 'none'; app.classList.remove('hidden'); }, 300);
+    setTimeout(() => { splash.style.display = 'none'; app?.classList.remove('hidden'); }, 300);
   }
 
   // ──────────────── Boot ────────────────
   async function boot() {
+    // Guaranteed instant splash dismiss after max 500ms fallback
+    setTimeout(hideSplash, 500);
+
     Player.init();
     initNav();
     initSearchPage();

@@ -82,7 +82,7 @@ async function cacheFirst(request) {
     }
     return networkResponse;
   } catch {
-    return caches.match('/index.html');
+    return caches.match('index.html') || caches.match(request);
   }
 }
 
